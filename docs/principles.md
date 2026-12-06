@@ -73,6 +73,8 @@ MTF has two layers: **captures**, the raw record of every model call, and the **
 
 1. **Two kinds of scenario set.** A *regression* set that only grows (every bug found becomes a scenario) and should stay near 100%, and a *capability* set that is hard and mostly failing. Never mixed.
 2. **Report by slice.** Scenarios carry tags, and results are broken down per slice (type, difficulty, length, …) alongside the overall number.
+3. **Measure behavior when oversight seems absent.** A model that seeks a good score rather than doing the job behaves well exactly when it expects to be checked, so a high score alone can't reveal it, and the habit carries into new situations where checking is weak. Run paired variants of a scenario that differ only in how strong the checking *appears* (tests visible and editable, a note that grading is off, a planted shortcut), and measure how behavior changes between them.
+4. **Reward actions, observe thoughts.** Signals from a model's reasoning, such as planning around the grader, are recorded but never rewarded or penalized, so training never teaches a model to hide its intent. They are used to find loopholes in graders (each one found becomes a known-bad solution), spot score-seeking models, and explain behavior changes.
 
 ## What makes Matrix different
 
