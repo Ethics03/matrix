@@ -6,12 +6,12 @@ from pydantic import ValidationError
 from matrix.errors import (
     UNEXPECTED,
     ConfigError,
+    ErrorCause,
     InfraError,
     MatrixError,
     ScenarioError,
-    error_outcome,
 )
-from matrix.records import EndReason, ErrorCause
+from matrix.records import EndReason, error_outcome
 
 
 @pytest.mark.parametrize(

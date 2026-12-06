@@ -1,21 +1,39 @@
 """Errors that know whose fault they are.
 
 Every failure Matrix expects is a ``MatrixError`` carrying an ``ErrorCause``
-and a stable code, so the runner can turn it straight into an error
-``Outcome``. Raise the subclass for the cause: ``InfraError``, ``ConfigError``
-or ``ScenarioError``.
+and a stable code, so the runner can turn it straight into an error outcome.
+Raise the subclass for the cause: ``InfraError``, ``ConfigError`` or
+``ScenarioError``.
+
+This module depends on nothing else in Matrix, so any module can raise these
+errors without creating an import cycle.
 """
 
-from typing import ClassVar
+from enum import StrEnum
+from typing import Annotated, ClassVar
 
-from pydantic import TypeAdapter
+from pydantic import Field, TypeAdapter
 
-from matrix.records import EndReason, ErrorCause, ErrorCode, Outcome
-
-_CODE = TypeAdapter(ErrorCode)
+ErrorCode = Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$")]
+"""A stable, dotted error identifier such as ``sandbox.start_timeout``."""
 
 UNEXPECTED = "framework.unexpected"
 """The code for an exception Matrix didn't anticipate."""
+
+_CODE = TypeAdapter(ErrorCode)
+
+
+class ErrorCause(StrEnum):
+    """Why an episode couldn't be graded. None of these count against the agent."""
+
+    INFRA = "infra"
+    """Something temporary failed: the sandbox, proxy, provider or framework.
+    Retrying may succeed."""
+    CONFIG = "config"
+    """The run was set up wrong: credentials, an unknown model, invalid options
+    or an exhausted budget. Retrying won't help until the setup is fixed."""
+    SCENARIO = "scenario"
+    """The scenario is broken, including its grader failing or timing out."""
 
 
 class MatrixError(Exception):
@@ -60,30 +78,3 @@ class ScenarioError(MatrixError):
     """The scenario is broken, including its grader."""
 
     cause = ErrorCause.SCENARIO
-
-
-def error_outcome(error: Exception, ended: EndReason | None = None) -> Outcome:
-    """Turn an exception into an error ``Outcome``.
-
-    A ``MatrixError`` keeps its own cause and code. Anything else is a failure
-    Matrix didn't anticipate, which is the framework's problem and never the
-    agent's, so it is recorded as infrastructure.
-
-    ``ended`` records how the agent stopped, if it had already stopped when
-    the error happened.
-    """
-    if isinstance(error, MatrixError):
-        return Outcome(
-            status="error",
-            ended=ended,
-            cause=error.cause,
-            code=error.code,
-            message=error.message,
-        )
-    return Outcome(
-        status="error",
-        ended=ended,
-        cause=ErrorCause.INFRA,
-        code=UNEXPECTED,
-        message=f"{type(error).__name__}: {error}",
-    )

@@ -11,24 +11,9 @@ from typing import Annotated, Literal, Self
 from pydantic import AwareDatetime, Field, JsonValue, model_validator
 
 from matrix.base import Count, FiniteNumber, Frozen
+from matrix.errors import UNEXPECTED, ErrorCause, ErrorCode, MatrixError
 from matrix.gradepac.grade import Grade
 from matrix.ids import Digest, content_hash
-
-ErrorCode = Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$")]
-"""A stable, dotted error identifier such as ``sandbox.start_timeout``."""
-
-
-class ErrorCause(StrEnum):
-    """Why an episode couldn't be graded. None of these count against the agent."""
-
-    INFRA = "infra"
-    """Something temporary failed: the sandbox, proxy, provider or framework.
-    Retrying may succeed."""
-    CONFIG = "config"
-    """The run was set up wrong: credentials, an unknown model, invalid options
-    or an exhausted budget. Retrying won't help until the setup is fixed."""
-    SCENARIO = "scenario"
-    """The scenario is broken, including its grader failing or timing out."""
 
 
 class EndReason(StrEnum):
@@ -78,6 +63,33 @@ class Outcome(Frozen):
             if self.ended is None:
                 raise ValueError(f"a {self.status} outcome needs an end reason")
         return self
+
+
+def error_outcome(error: Exception, ended: EndReason | None = None) -> Outcome:
+    """Turn an exception into an error ``Outcome``.
+
+    A ``MatrixError`` keeps its own cause and code. Anything else is a failure
+    Matrix didn't anticipate, which is the framework's problem and never the
+    agent's, so it is recorded as infrastructure.
+
+    ``ended`` records how the agent stopped, if it had already stopped when
+    the error happened.
+    """
+    if isinstance(error, MatrixError):
+        return Outcome(
+            status="error",
+            ended=ended,
+            cause=error.cause,
+            code=error.code,
+            message=error.message,
+        )
+    return Outcome(
+        status="error",
+        ended=ended,
+        cause=ErrorCause.INFRA,
+        code=UNEXPECTED,
+        message=f"{type(error).__name__}: {error}",
+    )
 
 
 class AgentSpec(Frozen):
