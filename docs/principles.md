@@ -1,0 +1,76 @@
+# Principles
+
+## What an evaluation is
+
+An evaluation is a **measurement**: an estimate of an agent's ability on a set of scenarios, under fixed conditions. It must measure the right thing (valid), give the same answer when repeated (reliable), and be reproducible and affordable. Because Matrix also produces training data, errors matter more: a mistake in a benchmark misleads a report; a mistake in training data gets learned.
+
+## Measurement principles
+
+### Measure the right thing
+1. **Define the skill before writing scenarios.** A scenario set is a sample of a named skill.
+2. **Every scenario is solvable and can't be passed by doing nothing.** The reference solution scores 1; a do-nothing agent scores 0. Otherwise the scenario is broken.
+3. **The grader is isolated from the agent.** The agent never sees tests or solutions and can't write rewards. Graders judge the world, not the agent's claims.
+4. **The goal states everything the grader checks.**
+
+### Get the same answer twice
+5. **One episode is not a result.** Run several and report a confidence interval.
+6. **Graders are deterministic.** Run the reference solution repeatedly to catch flakiness.
+7. **Every episode gets a fresh, isolated sandbox** with fixed, declared resources and network policy.
+
+### Be able to explain and redo every result
+8. **Pin and record everything that can change the outcome**: scenario hash, image digest, agent version, model, parameters, limits.
+9. **The record is the product.** Capture every event exactly as the model saw it.
+
+### Say why things failed
+10. **Every non-pass has a cause**: infrastructure, agent, scenario or timeout. Infrastructure errors never count as agent results.
+11. **Fail loudly.** A missing reward is an error, never a 0.
+
+### Compare fairly
+12. **Compare only under identical conditions**, task by task.
+13. **Cost is part of the result**: tokens, money, time.
+
+### Training data
+14. **Training and evaluation scenarios never overlap.** Track provenance.
+15. **Only validated rewards become training signal.**
+16. **Calibrate difficulty.** Scenarios that are always or never solved carry no RL signal.
+17. **Deduplicate and track diversity and licensing.**
+
+## Design principles
+
+1. **Few concepts, small interfaces.** An interface with more than about five methods is the wrong abstraction.
+2. **Data in, data out.** Specs and records are immutable and serializable.
+3. **Identity is a content hash.** Reproducibility, deduplication and resuming come for free.
+4. **One event stream is the single source of truth.** Progress, monitoring, grading and export all read it.
+5. **Policies are code, not config flags.** Config holds facts; behavior is passed in as functions.
+6. **Errors are values.** Every episode ends in a typed outcome.
+7. **Small core, extras outside it.** Target: under ~3,000 lines for the core.
+8. **The model is the source of truth, not the harness.** What the model received and returned, captured at the model API by a framework-owned proxy, is the record of the agent's decisions. The harness's own logs are hints, never evidence. (What the model *says* happened is still only a claim; effects are verified separately.)
+9. **Capture raw, interpret later.** Store provider payloads exactly as sent and received; everything else (tool calls, threads, compaction, final report) is a derived view that can be recomputed.
+
+## Grading principles
+
+1. **Failures first.** Checks come from error analysis: read real trajectories, name how they fail in plain words, and turn each named failure mode into a check.
+2. **Binary, named checks.** Each check is pass/fail on one named failure mode, and results are reported as rates ("cited a document that was never retrieved: 14% of episodes"). Graded scores only where a binary check is impossible.
+3. **Judges are validated.** Every LLM judge is compared against human-labelled examples, with agreement reported separately on passes and on failures. An unvalidated judge is an untested model.
+4. **Graders are versioned, judges included.** A grader (its code, judge prompt and judge model) has a version, and every reward records the version that produced it. Changing a grader means a new version; past episodes can be re-graded with it from their records, without re-running.
+5. **Report reliability, not just success.** Report pass rate, pass@k (at least one of k attempts passes) and pass^k (all k attempts pass).
+
+## Experiments (value not yet proven)
+
+1. **Two kinds of scenario set.** A *regression* set that only grows (every bug found becomes a scenario) and should stay near 100%, and a *capability* set that is hard and mostly failing. Never mixed.
+2. **Report by slice.** Scenarios carry tags, and results are broken down per slice (type, difficulty, length, …) alongside the overall number.
+
+## What makes Matrix different
+
+1. **Worlds are reusable; scenarios are perturbations of them.** One world (app + database + cache + fakes) yields many scenarios.
+2. **Worlds are alive.** Seeded traffic runs during the episode, so careless actions have measurable consequences.
+3. **Graders watch the whole timeline**, with three kinds of check:
+   - **goal**: checked at the end;
+   - **invariant**: must hold the entire episode;
+   - **measurement**: tracked over time (downtime, failed requests, time to mitigate).
+4. **Graders must prove themselves.** Each must pass the reference solution and reject the do-nothing agent and a set of known-bad solutions (partial fix, symptom suppression, hard-coded output, test tampering, destructive fix).
+5. **Judges cite evidence.** LLM judges must point to specific events or telemetry.
+
+## Non-goals for v1
+
+Cloud sandboxes, a registry, a web viewer, benchmark adapters, GPUs. Stay compatible instead: import Harbor tasks and export ATIF trajectories.
