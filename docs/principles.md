@@ -85,6 +85,8 @@ MTF has two layers: **captures**, the raw record of every model call, and the **
 4. **Graders must prove themselves.** Each must pass the reference solution and reject the do-nothing agent and a set of known-bad solutions (partial fix, symptom suppression, hard-coded output, test tampering, destructive fix).
 5. **Judges cite evidence.** LLM judges must point to specific events or telemetry.
 
-## Non-goals for v1
+## Scope
 
-Cloud sandboxes, a registry, a web viewer, benchmark adapters, GPUs. v1 focuses on Matrix's own scenario format and MTF.
+- **v0: the foundation.** Matrix's own scenario format, MTF, Docker sandboxes and the episode loop.
+- **v1 goal: importing external benchmarks** as Matrix scenarios. Few teams write datasets from scratch, so imports are how most scenarios will arrive. An imported scenario keeps the conditions it was designed for, so its results stay comparable with published ones.
+- **Not in v1:** cloud sandboxes, a registry, a web viewer, GPUs.
