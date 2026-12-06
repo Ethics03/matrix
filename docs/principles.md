@@ -47,6 +47,20 @@ An evaluation is a **measurement**: an estimate of an agent's ability on a set o
 8. **The model is the source of truth, not the harness.** What the model received and returned, captured at the model API by a framework-owned proxy, is the record of the agent's decisions. The harness's own logs are hints, never evidence. (What the model *says* happened is still only a claim; effects are verified separately.)
 9. **Capture raw, interpret later.** Store provider payloads exactly as sent and received; everything else (tool calls, threads, compaction, final report) is a derived view that can be recomputed.
 
+## MTF (Matrix Trace Format) principles
+
+MTF has two layers: **captures**, the raw record of every model call, and the **trajectory**, an ordered view derived from them.
+
+1. **Captured at the model, not reported by the harness.** Captures come from the framework's proxy, outside the sandbox. Harness logs may enrich a trajectory, labelled by source, but never override a capture.
+2. **Store everything once.** Agents resend their whole history on every call, so storing each request in full grows quadratically. Instead, every distinct item (a message block, a tool call, a tool result, a system prompt, a tool definition) is stored once under its content hash, and each model call records only the ordered hashes of its inputs and outputs.
+3. **Append-only and immutable.** Nothing stored is ever overwritten. When context is compacted or edited, the new content becomes new items; the old ones remain.
+4. **Exact, and provably so.** Each call keeps a hash of the original request bytes. Rebuilding the request from its items must reproduce that hash; if it can't, the raw bytes are stored as well.
+5. **Raw and derived live apart.** Captures sit in a restricted, write-once store. Trajectories sit in a separate store, are built by a versioned converter, and can be deleted and rebuilt at any time.
+6. **Span-shaped events.** Every trajectory event has a required start time, an end time when it has a duration, a parent and a thread, so it reads both as an ordered transcript and as a trace.
+7. **Lean core, derived views.** The only stored event is the model call. Tool calls and results, parallel calls, compaction, sub-agent threads and the final report are derived, mostly by comparing consecutive calls' input hashes.
+8. **Redact before hashing.** Secrets are masked before anything is hashed or stored, so they never enter the item store.
+9. **MTF is the source.** Any other representation is produced from MTF, never the other way round.
+
 ## Grading principles
 
 1. **Failures first.** Checks come from error analysis: read real trajectories, name how they fail in plain words, and turn each named failure mode into a check.
@@ -73,4 +87,4 @@ An evaluation is a **measurement**: an estimate of an agent's ability on a set o
 
 ## Non-goals for v1
 
-Cloud sandboxes, a registry, a web viewer, benchmark adapters, GPUs. Stay compatible instead: import Harbor tasks and export ATIF trajectories.
+Cloud sandboxes, a registry, a web viewer, benchmark adapters, GPUs. v1 focuses on Matrix's own scenario format and MTF.
