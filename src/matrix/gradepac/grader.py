@@ -20,6 +20,10 @@ if TYPE_CHECKING:
     from matrix.records import EpisodeSpec
     from matrix.sandbox import Sandbox
 
+GRADER_DIR = "/grader"
+"""Where the scenario's grader folder is copied in the sandbox, after the
+agent's processes have stopped."""
+
 
 @dataclass(frozen=True)
 class GradingContext:

@@ -5,6 +5,7 @@ failure mode and is a goal, a guard or a measure. Every grade records the
 version of the grader that produced it.
 """
 
+from matrix.gradepac.config import load_grader
 from matrix.gradepac.grade import (
     CheckKind,
     CheckName,
@@ -13,9 +14,10 @@ from matrix.gradepac.grade import (
     Grade,
     passes,
 )
-from matrix.gradepac.grader import Check, Grader, GradingContext
+from matrix.gradepac.grader import GRADER_DIR, Check, Grader, GradingContext
 
 __all__ = [
+    "GRADER_DIR",
     "Check",
     "CheckKind",
     "CheckName",
@@ -24,5 +26,6 @@ __all__ = [
     "Grade",
     "Grader",
     "GradingContext",
+    "load_grader",
     "passes",
 ]
