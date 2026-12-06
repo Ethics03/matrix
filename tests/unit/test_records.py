@@ -1,9 +1,9 @@
-import math
 from datetime import UTC, datetime, timedelta
 
 import pytest
 from pydantic import ValidationError
 
+from matrix.gradepac import CheckKind, CheckResult, Grade
 from matrix.ids import content_hash, validate_digest
 from matrix.records import (
     AgentSpec,
@@ -13,7 +13,6 @@ from matrix.records import (
     Outcome,
     Phase,
     Record,
-    Reward,
     Span,
     Timing,
     Usage,
@@ -38,32 +37,9 @@ def make_timing() -> Timing:
     return Timing(started_at=START, finished_at=START + timedelta(seconds=5))
 
 
-class TestReward:
-    def test_accepts_ints_and_floats(self) -> None:
-        reward = Reward(values={"correctness": 1, "style": 0.5}, grader=GRADER)
-        assert reward.values == {"correctness": 1.0, "style": 0.5}
-
-    @pytest.mark.parametrize("value", [math.nan, math.inf, -math.inf, True, "1"])
-    def test_rejects_non_finite_or_non_numeric_values(self, value: object) -> None:
-        with pytest.raises(ValidationError):
-            Reward.model_validate({"values": {"correctness": value}, "grader": GRADER})
-
-    def test_rejects_empty_values(self) -> None:
-        with pytest.raises(ValidationError):
-            Reward(values={}, grader=GRADER)
-
-    def test_rejects_empty_names(self) -> None:
-        with pytest.raises(ValidationError):
-            Reward(values={"": 1.0}, grader=GRADER)
-
-    def test_requires_a_valid_grader_digest(self) -> None:
-        with pytest.raises(ValidationError):
-            Reward(values={"correctness": 1.0}, grader="check-v1")
-
-    def test_is_immutable(self) -> None:
-        reward = Reward(values={"correctness": 1.0}, grader=GRADER)
-        with pytest.raises(ValidationError):
-            setattr(reward, "grader", SCENARIO)  # noqa: B010 - bypass static checks
+def make_grade(passed: bool) -> Grade:
+    check = CheckResult(name="file_exists", kind=CheckKind.GOAL, passed=passed)
+    return Grade.from_checks([check], grader_version=GRADER)
 
 
 class TestOutcome:
@@ -239,7 +215,7 @@ class TestRecord:
             spec=make_spec(agent=AgentSpec(name="claude-code", model="model-a")),
             agent_version="2.1.0",
             outcome=Outcome(status="passed", ended=EndReason.COMPLETED),
-            reward=Reward(values={"correctness": 1.0}, grader=GRADER),
+            grade=make_grade(passed=True),
             usage=Usage(model_calls=3, input_tokens=100, output_tokens=20),
             timing=make_timing(),
         )
@@ -252,38 +228,54 @@ class TestRecord:
             spec=spec,
             agent_version="1.0.0",
             outcome=Outcome(status="failed", ended=EndReason.TIMEOUT),
-            reward=Reward(values={"correctness": 0.0}, grader=GRADER),
+            grade=make_grade(passed=False),
             timing=make_timing(),
         )
         assert one.spec.id == spec.id
 
-    def test_graded_outcome_needs_a_reward(self) -> None:
-        with pytest.raises(ValidationError, match="needs a reward"):
+    def test_graded_outcome_needs_a_grade(self) -> None:
+        with pytest.raises(ValidationError, match="needs a grade"):
             Record(
                 spec=make_spec(),
                 outcome=Outcome(status="failed", ended=EndReason.TIMEOUT),
-                reward=None,
+                grade=None,
                 timing=make_timing(),
             )
 
-    def test_error_outcome_cant_have_a_reward(self) -> None:
-        with pytest.raises(ValidationError, match="can't have a reward"):
+    def test_error_outcome_cant_have_a_grade(self) -> None:
+        with pytest.raises(ValidationError, match="can't have a grade"):
             Record(
                 spec=make_spec(),
                 outcome=Outcome(
                     status="error", cause=ErrorCause.INFRA, code="provider.unavailable"
                 ),
-                reward=Reward(values={"correctness": 0.0}, grader=GRADER),
+                grade=make_grade(passed=False),
                 timing=make_timing(),
             )
 
-    def test_error_record_has_no_reward(self) -> None:
+    @pytest.mark.parametrize(
+        ("status", "grade_passed"), [("passed", False), ("failed", True)]
+    )
+    def test_outcome_must_agree_with_the_grade(
+        self, status: str, grade_passed: bool
+    ) -> None:
+        with pytest.raises(ValidationError, match="disagrees with its grade"):
+            Record.model_validate(
+                {
+                    "spec": make_spec(),
+                    "outcome": {"status": status, "ended": "completed"},
+                    "grade": make_grade(passed=grade_passed),
+                    "timing": make_timing(),
+                }
+            )
+
+    def test_error_record_has_no_grade(self) -> None:
         record = Record(
             spec=make_spec(),
             outcome=Outcome(
-                status="error", cause=ErrorCause.SCENARIO, code="grader.no_reward"
+                status="error", cause=ErrorCause.SCENARIO, code="grader.no_result"
             ),
-            reward=None,
+            grade=None,
             timing=make_timing(),
         )
-        assert record.reward is None
+        assert record.grade is None
