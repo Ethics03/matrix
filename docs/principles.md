@@ -9,7 +9,7 @@ An evaluation is a **measurement**: an estimate of an agent's ability on a set o
 ### Measure the right thing
 1. **Define the skill before writing scenarios.** A scenario set is a sample of a named skill.
 2. **Every scenario is solvable and can't be passed by doing nothing.** The reference solution scores 1; a do-nothing agent scores 0. Otherwise the scenario is broken.
-3. **The grader is isolated from the agent.** The agent never sees tests or solutions and can't write rewards. Graders judge the world, not the agent's claims.
+3. **The grader is isolated from the agent.** The agent never sees tests or solutions and can't influence its own grade. Graders judge the world, not the agent's claims.
 4. **The goal states everything the grader checks.**
 
 ### Get the same answer twice
@@ -23,7 +23,7 @@ An evaluation is a **measurement**: an estimate of an agent's ability on a set o
 
 ### Say why things failed
 10. **Every ungraded episode has a cause**: infrastructure (temporary, worth retrying), configuration (fix the setup first) or scenario. None of these count as agent results. However an agent stops (finishing, running out of time, crashing, hitting a context or output limit, refusing), it is graded on what it left behind, and the record says how it ended.
-11. **Fail loudly.** A missing reward is an error, never a 0.
+11. **Fail loudly.** A missing grade is an error, never a failure or a 0.
 
 ### Compare fairly
 12. **Compare only under identical conditions**, task by task.
@@ -31,7 +31,7 @@ An evaluation is a **measurement**: an estimate of an agent's ability on a set o
 
 ### Training data
 14. **Training and evaluation scenarios never overlap.** Track provenance.
-15. **Only validated rewards become training signal.**
+15. **Only grades from proven graders become training signal.** Rewards are computed from those grades by a versioned policy.
 16. **Calibrate difficulty.** Scenarios that are always or never solved carry no RL signal.
 17. **Deduplicate and track diversity and licensing.**
 
@@ -66,7 +66,7 @@ MTF has two layers: **captures**, the raw record of every model call, and the **
 1. **Failures first.** Checks come from error analysis: read real trajectories, name how they fail in plain words, and turn each named failure mode into a check.
 2. **Binary, named checks.** Each check is pass/fail on one named failure mode, and results are reported as rates ("cited a document that was never retrieved: 14% of episodes"). Graded scores only where a binary check is impossible.
 3. **Judges are validated.** Every LLM judge is compared against human-labelled examples, with agreement reported separately on passes and on failures. An unvalidated judge is an untested model.
-4. **Graders are versioned, judges included.** A grader (its code, judge prompt and judge model) has a version, and every reward records the version that produced it. Changing a grader means a new version; past episodes can be re-graded with it from their records, without re-running.
+4. **Graders are versioned, judges included.** A grader (its code, judge prompt and judge model) has a version, and every grade records the version that produced it. Changing a grader means a new version; its trace checks can be re-run on past episodes from their records, without re-running the agent.
 5. **Report reliability, not just success.** Report pass rate, pass@k (at least one of k attempts passes) and pass^k (all k attempts pass).
 
 ## Experiments (value not yet proven)

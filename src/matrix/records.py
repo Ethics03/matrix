@@ -1,4 +1,4 @@
-"""Data types: EpisodeSpec (input), Record (output), Outcome and Reward.
+"""Data types: EpisodeSpec (input), Record (output) and Outcome.
 
 These are pure data: immutable, serializable and validated on creation, so the
 rules they encode can't be broken by convention or accident.
@@ -11,19 +11,11 @@ from typing import Annotated, Literal, Self
 from pydantic import AwareDatetime, Field, JsonValue, model_validator
 
 from matrix.base import Count, FiniteNumber, Frozen
+from matrix.gradepac.grade import Grade
 from matrix.ids import Digest, content_hash
 
 ErrorCode = Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$")]
 """A stable, dotted error identifier such as ``sandbox.start_timeout``."""
-
-
-class Reward(Frozen):
-    """Named, finite numbers, plus the version of the grader that produced them."""
-
-    values: dict[Annotated[str, Field(min_length=1)], FiniteNumber] = Field(
-        min_length=1
-    )
-    grader: Digest
 
 
 class ErrorCause(StrEnum):
@@ -180,26 +172,31 @@ class Timing(Span):
 class Record(Frozen):
     """The output of one episode.
 
-    A graded outcome always has a reward and an error never does, so a
-    missing reward can't be mistaken for a score of 0.
+    A graded outcome always has a grade and an error never does, so a missing
+    grade can't be mistaken for a failure. The outcome's status must agree
+    with the grade. Rewards are computed from the grade, not stored here.
 
-    ``agent_version`` is what actually ran, as reported by the agent at run
-    time. It isn't part of the spec: the spec says what was asked for, and the
-    record says what happened.
+    ``agent_version`` is what actually ran, as reported by the agent before
+    the run. It isn't part of the spec: the spec says what was asked for, and
+    the record says what happened.
     """
 
     schema_version: Literal[1] = 1
     spec: EpisodeSpec
     agent_version: str | None = None
     outcome: Outcome
-    reward: Reward | None
+    grade: Grade | None
     usage: Usage | None = None
     timing: Timing
 
     @model_validator(mode="after")
-    def _reward_matches_outcome(self) -> Self:
-        if self.outcome.status == "error" and self.reward is not None:
-            raise ValueError("an error outcome can't have a reward")
-        if self.outcome.status != "error" and self.reward is None:
-            raise ValueError(f"a {self.outcome.status} outcome needs a reward")
+    def _grade_matches_outcome(self) -> Self:
+        status = self.outcome.status
+        if status == "error":
+            if self.grade is not None:
+                raise ValueError("an error outcome can't have a grade")
+        elif self.grade is None:
+            raise ValueError(f"a {status} outcome needs a grade")
+        elif self.grade.passed != (status == "passed"):
+            raise ValueError(f"a {status} outcome disagrees with its grade")
         return self
