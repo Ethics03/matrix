@@ -59,7 +59,7 @@ MTF has two layers: **captures**, the raw record of every model call, and the **
 6. **Span-shaped events.** Every trajectory event has a required start time, an end time when it has a duration, a parent and a thread, so it reads both as an ordered transcript and as a trace.
 7. **Lean core, derived views.** The only stored event is the model call. Tool calls and results, parallel calls, compaction, sub-agent threads and the final report are derived, mostly by comparing consecutive calls' input hashes.
 8. **Redact before hashing.** Secrets are masked before anything is hashed or stored, so they never enter the item store.
-9. **Interoperable by export.** Other formats (for example ATIF and OpenTelemetry) are produced from MTF, never used as its source.
+9. **MTF is the source.** Any other representation is produced from MTF, never the other way round.
 
 ## Grading principles
 
@@ -87,4 +87,4 @@ MTF has two layers: **captures**, the raw record of every model call, and the **
 
 ## Non-goals for v1
 
-Cloud sandboxes, a registry, a web viewer, benchmark adapters, GPUs. Stay compatible instead: import Harbor tasks and export ATIF trajectories.
+Cloud sandboxes, a registry, a web viewer, benchmark adapters, GPUs. v1 focuses on Matrix's own scenario format and MTF.
