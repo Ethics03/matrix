@@ -22,7 +22,7 @@ An evaluation is a **measurement**: an estimate of an agent's ability on a set o
 9. **The record is the product.** Capture every event exactly as the model saw it.
 
 ### Say why things failed
-10. **Every non-pass has a cause**: infrastructure, agent, scenario or timeout. Infrastructure errors never count as agent results.
+10. **Every ungraded episode has a cause**: infrastructure (temporary, worth retrying), configuration (fix the setup first) or scenario. None of these count as agent results. However an agent stops (finishing, running out of time, crashing, hitting a context or output limit, refusing), it is graded on what it left behind, and the record says how it ended.
 11. **Fail loudly.** A missing reward is an error, never a 0.
 
 ### Compare fairly
