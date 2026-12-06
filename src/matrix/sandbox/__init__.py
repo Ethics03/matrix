@@ -10,7 +10,7 @@ from typing import Annotated, Protocol
 
 from pydantic import Field
 
-from matrix.records import Frozen
+from matrix.base import Frozen
 
 AGENT_USER = "agent"
 """The unprivileged user agents run as. It can't touch grading files."""
