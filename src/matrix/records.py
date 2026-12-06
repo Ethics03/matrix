@@ -8,31 +8,13 @@ from datetime import timedelta
 from enum import StrEnum
 from typing import Annotated, Literal, Self
 
-from pydantic import (
-    AwareDatetime,
-    BaseModel,
-    ConfigDict,
-    Field,
-    JsonValue,
-    Strict,
-    model_validator,
-)
+from pydantic import AwareDatetime, Field, JsonValue, model_validator
 
+from matrix.base import Count, FiniteNumber, Frozen
 from matrix.ids import Digest, content_hash
-
-FiniteNumber = Annotated[float, Strict(), Field(allow_inf_nan=False)]
-"""A finite int or float. Booleans, strings, NaN and infinity are rejected."""
-
-Count = Annotated[int, Field(ge=0)]
 
 ErrorCode = Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$")]
 """A stable, dotted error identifier such as ``sandbox.start_timeout``."""
-
-
-class Frozen(BaseModel):
-    """Base for Matrix data: immutable, and unknown fields are an error."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
 
 class Reward(Frozen):

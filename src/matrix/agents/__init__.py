@@ -10,7 +10,7 @@ from typing import Annotated, Protocol
 
 from pydantic import Field
 
-from matrix.records import Frozen
+from matrix.base import Frozen
 from matrix.sandbox import Sandbox
 
 
