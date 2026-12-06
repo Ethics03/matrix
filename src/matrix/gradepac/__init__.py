@@ -13,12 +13,16 @@ from matrix.gradepac.grade import (
     Grade,
     passes,
 )
+from matrix.gradepac.grader import Check, Grader, GradingContext
 
 __all__ = [
+    "Check",
     "CheckKind",
     "CheckName",
     "CheckResult",
     "EvidenceRef",
     "Grade",
+    "Grader",
+    "GradingContext",
     "passes",
 ]

@@ -3,13 +3,13 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from pydantic import ValidationError
 
+from matrix.errors import ErrorCause
 from matrix.gradepac import CheckKind, CheckResult, Grade
 from matrix.ids import content_hash, validate_digest
 from matrix.records import (
     AgentSpec,
     EndReason,
     EpisodeSpec,
-    ErrorCause,
     Outcome,
     Phase,
     Record,
