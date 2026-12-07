@@ -47,7 +47,7 @@ An evaluation is a **measurement**: an estimate of an agent's ability on a set o
 8. **The model is the source of truth, not the harness.** What the model received and returned, captured at the model API by a framework-owned proxy, is the record of the agent's decisions. The harness's own logs are hints, never evidence. (What the model *says* happened is still only a claim; effects are verified separately.)
 9. **Capture raw, interpret later.** Store provider payloads exactly as sent and received; everything else (tool calls, threads, compaction, final report) is a derived view that can be recomputed.
 
-## MTF (Matrix Trace Format) principles
+## MTF (Matrix Trajectory Format) principles
 
 MTF has two layers: **captures**, the raw record of every model call, and the **trajectory**, an ordered view derived from them.
 
