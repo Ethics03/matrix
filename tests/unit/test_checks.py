@@ -150,6 +150,7 @@ class TestCommandCheck:
             '{"checks": [{"name": "Fixed", "passed": true}]}',
             '{"checks": [{"name": "fixed", "passed": true, "extra": 1}]}',
             '{"results": []}',
+            '{"checks": [{"name": "fixed", "passed": "yes"}]}',  # not a boolean
         ],
     )
     async def test_invalid_results_are_scenario_errors(self, results: str) -> None:

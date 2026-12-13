@@ -8,7 +8,7 @@ from collections.abc import Iterable
 from enum import StrEnum
 from typing import Annotated, Self
 
-from pydantic import Field, model_validator
+from pydantic import Field, StrictBool, model_validator
 
 from matrix.base import FiniteNumber, Frozen
 from matrix.ids import Digest
@@ -38,7 +38,7 @@ class CheckResult(Frozen):
 
     name: CheckName
     kind: CheckKind
-    passed: bool | None = None
+    passed: StrictBool | None = None
     value: FiniteNumber | None = None
     evidence: list[EvidenceRef] = Field(default_factory=list)
     detail: str | None = None
@@ -65,7 +65,7 @@ class Grade(Frozen):
     against the pass rule so it can never disagree with the checks.
     """
 
-    passed: bool
+    passed: StrictBool
     checks: list[CheckResult] = Field(min_length=1)
     grader_version: Digest
 

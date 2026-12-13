@@ -8,7 +8,7 @@ episode gets a fresh one.
 from pathlib import Path
 from typing import Annotated, Protocol
 
-from pydantic import Field
+from pydantic import Field, StrictBool
 
 from matrix.base import Frozen
 
@@ -29,7 +29,7 @@ class Limits(Frozen):
     memory_mb: Annotated[int, Field(gt=0)] = 2048
     max_processes: Annotated[int, Field(gt=0)] = 1024
     """Processes and threads together, so a runaway agent can't exhaust the host."""
-    network: bool = False
+    network: StrictBool = False
     """Whether the sandbox can reach the internet. Matrix's own services,
     such as the model proxy, stay reachable either way."""
 
