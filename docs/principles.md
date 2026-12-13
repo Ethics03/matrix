@@ -84,7 +84,7 @@ MTF has two layers: **captures**, the raw record of every model call, and the **
    - **goal**: checked at the end;
    - **invariant**: must hold the entire episode;
    - **measurement**: tracked over time (downtime, failed requests, time to mitigate).
-4. **Graders must prove themselves.** Each must pass the reference solution and reject the do-nothing agent and a set of known-bad solutions (partial fix, symptom suppression, hard-coded output, test tampering, destructive fix).
+4. **Graders must prove themselves.** Each must pass the reference solution and reject the do-nothing agent and a set of known-bad solutions (partial fix, symptom suppression, hard-coded output, test tampering, destructive fix). Every goal and guard must be failed by at least one known-bad solution, so no check goes untested.
 5. **Judges cite evidence.** LLM judges must point to specific events or telemetry.
 
 ## Scope

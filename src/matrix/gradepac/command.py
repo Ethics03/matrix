@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING
 
-from pydantic import Field, ValidationError
+from pydantic import Field, StrictBool, ValidationError
 
 from matrix.base import FiniteNumber, Frozen
 from matrix.errors import ScenarioError
@@ -39,7 +39,7 @@ class _Entry(Frozen):
 
     name: CheckName
     kind: CheckKind | None = None
-    passed: bool | None = None
+    passed: StrictBool | None = None
     value: FiniteNumber | None = None
     evidence: list[EvidenceRef] = Field(default_factory=list)
     detail: str | None = None
