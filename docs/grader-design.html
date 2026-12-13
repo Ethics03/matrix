@@ -82,7 +82,7 @@ A grade must say whether the agent did the job, whether it caused harm on the wa
     <tr><td>G3</td><td>Checks</td><td>The unit of grading is one named failure mode: pass or fail, with references to its evidence.</td></tr>
     <tr><td>G4</td><td>Goal, guard, measure</td><td>All goals must pass and no guard may fail. Measures are recorded and never decide pass or fail.</td></tr>
     <tr><td>G5</td><td>Grade, then reward</td><td>Records store the grade. A reward is computed from it by a versioned policy; the default is binary.</td></tr>
-    <tr><td>G6</td><td>Prover</td><td>A grader must pass the reference, fail the do-nothing agent, and reject each known-bad solution for the reason it was expected to fail.</td></tr>
+    <tr><td>G6</td><td>Prover</td><td>A grader must pass the reference, fail the do-nothing agent, and reject each known-bad solution for the reason it was expected to fail. Every goal and guard must be failed by at least one known-bad solution.</td></tr>
     <tr><td>G7</td><td>Validated judges</td><td>Judges cite evidence, and decide pass or fail only once validated against human labels.</td></tr>
     <tr><td>G8</td><td>Versioned graders</td><td>Every grade records the version of the grader that produced it.</td></tr>
     <tr><td>G9</td><td>Live guards <span class="later">(later)</span></td><td>Guards can watch the episode as it runs and stop it on harm. v0 runs every check at the end.</td></tr>
@@ -231,6 +231,7 @@ known_bad/
   partial_fix.sh       must fail goal  "all_endpoints_fixed"
   drop_table.sh        must fail guard "no_data_loss"</code></pre>
 <p>The prover runs each of these and checks that it ends the way it should, failing <i>for the named reason</i> rather than merely failing. A scenario is admitted for evaluation or training only after the prover passes for its current grader version.</p>
+<p><b>Every check must be proven.</b> Each goal and guard must be failed by at least one known-bad solution. A check that nothing ever trips is untested, so its scenario isn't admitted. This makes reliability part of how graders work rather than something each grader's author has to remember: a guard has to show it catches something before anyone relies on it.</p>
 
 <h3>G7 · Judges cite evidence, and are validated before they decide</h3>
 <ul>
